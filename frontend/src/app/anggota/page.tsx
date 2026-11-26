@@ -192,8 +192,8 @@ function AnggotaList() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={
                   role === 'mc'
-                    ? 'Cari nama, NIK, WA, jurusan, angkatan...'
-                    : 'Cari nama, NIK, WA, jurusan, angkatan, atau MC...'
+                    ? 'Cari nama, NIM, WA, jurusan, angkatan...'
+                    : 'Cari nama, NIM, WA, jurusan, angkatan, atau MC...'
                 }
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-800 outline-none focus:border-[#0d5c4d]"
               />
@@ -314,7 +314,7 @@ function AnggotaList() {
                   <th className="pb-3 pl-2 font-medium">No.</th>
                   <th className="pb-3 font-medium">Nama Anggota</th>
                   <th className="pb-3 font-medium">Jurusan / Angkatan</th>
-                  <th className="pb-3 font-medium">NIK</th>
+                  <th className="pb-3 font-medium">NIM</th>
                   <th className="pb-3 font-medium">No. WhatsApp</th>
                   <th className="pb-3 font-medium">Kritik & Masukan</th>
                   {showMcColumn && <th className="pb-3 font-medium">MC</th>}

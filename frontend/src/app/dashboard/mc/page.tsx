@@ -391,7 +391,7 @@ function McDashboardContent() {
                     <dd className="mt-0.5 font-medium text-slate-700">{member.created_at}</dd>
                   </div>
                   <div className="col-span-2">
-                    <dt className="text-slate-400">NIK</dt>
+                    <dt className="text-slate-400">NIM</dt>
                     <dd className="mt-0.5 font-mono text-slate-700">{member.nik}</dd>
                   </div>
                   {member.masukan && (
@@ -435,7 +435,7 @@ function McDashboardContent() {
                   <th className="pb-3 font-medium">Nama Anggota</th>
                   <th className="pb-3 font-medium">Jurusan / Angkatan</th>
                   <th className="pb-3 font-medium">Tanggal</th>
-                  <th className="pb-3 font-medium">NIK</th>
+                  <th className="pb-3 font-medium">NIM</th>
                   <th className="pb-3 font-medium">No. WhatsApp</th>
                   <th className="pb-3 font-medium">Didaftarkan</th>
                   <th className="pb-3 pr-2 text-right font-medium">Aksi</th>
@@ -553,20 +553,19 @@ function McDashboardContent() {
 
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  NIK (16 digit)
+                  NIM
                 </label>
                 <input
                   required
                   inputMode="numeric"
-                  maxLength={16}
-                  pattern="[0-9]{16}"
+                  pattern="[0-9]+"
                   value={form.nik}
                   onChange={(e) => setForm({ ...form, nik: e.target.value.replace(/\D/g, '') })}
-                  placeholder="3171012301900099"
+                  placeholder="Misal: 0761000123"
                   className="w-full rounded-xl border border-slate-200 px-3 py-2.5 font-mono text-sm outline-none focus:border-[#0d5c4d]"
                 />
                 <span className="mt-1 block font-mono text-[11px] text-slate-400">
-                  {form.nik.length}/16 digit
+                  Hanya angka
                 </span>
               </div>
 
@@ -652,7 +651,7 @@ function McDashboardContent() {
                 </button>
                 <button
                   type="submit"
-                  disabled={saving || form.nik.length !== 16}
+                  disabled={saving || form.nik.length === 0}
                   className="inline-flex items-center gap-2 rounded-xl bg-[#0d5c4d] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#09483c] disabled:opacity-50"
                 >
                   {saving && <RefreshCw className="h-4 w-4 animate-spin" />}

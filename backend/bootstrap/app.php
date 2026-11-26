@@ -20,5 +20,26 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Dua pendaftaran NIM/No HP sama yang masuk bersamaan lolos validasi, lalu ditolak unique index DB:
+        // kembalikan pesan validasi biasa (422), bukan error server 500
+        $exceptions->render(function (\Illuminate\Database\UniqueConstraintViolationException $e) {
+            $message = $e->getMessage();
+
+            if (str_contains($message, 'nik')) {
+                $field = 'nik';
+                $text = 'NIM ini sudah terdaftar dalam sistem.';
+            } elseif (str_contains($message, 'no_hp')) {
+                $field = 'no_hp';
+                $text = 'Nomor WhatsApp ini sudah terdaftar dalam sistem.';
+            } else {
+                $field = 'data';
+                $text = 'Data ini sudah terdaftar dalam sistem.';
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => $text,
+                'errors' => [$field => [$text]],
+            ], 422);
+        });
     })->create();

@@ -124,12 +124,12 @@ class McController extends Controller
 
         $validated = $request->validate([
             'nama' => 'required|string|max:100',
-            'nik' => 'required|regex:/^[0-9]{16}$/|unique:anggotas,nik',
+            'nik' => 'required|regex:/^[0-9]+$/|unique:anggotas,nik',
             'no_hp' => 'required|string|max:20|unique:anggotas,no_hp',
             ...Anggota::alumniRules(requireCore: false),
         ], [
-            'nik.regex' => 'NIK harus tepat 16 digit angka.',
-            'nik.unique' => 'NIK ini sudah terdaftar dalam sistem.',
+            'nik.regex' => 'NIM hanya boleh berisi angka.',
+            'nik.unique' => 'NIM ini sudah terdaftar dalam sistem.',
             'no_hp.unique' => 'Nomor WhatsApp ini sudah terdaftar dalam sistem.',
             ...Anggota::ALUMNI_MESSAGES,
         ]);
@@ -139,7 +139,7 @@ class McController extends Controller
 
         $anggota = Anggota::create($validated);
 
-        LogActivity::log('mc', $mc->id, 'MC_ADD_MEMBER', "MC {$mc->nama} menambahkan anggota manual {$anggota->nama} (NIK: {$anggota->nik})");
+        LogActivity::log('mc', $mc->id, 'MC_ADD_MEMBER', "MC {$mc->nama} menambahkan anggota manual {$anggota->nama} (NIM: {$anggota->nik})");
 
         return response()->json([
             'success' => true,
@@ -162,12 +162,12 @@ class McController extends Controller
 
         $validated = $request->validate([
             'nama' => 'required|string|max:100',
-            'nik' => "required|regex:/^[0-9]{16}$/|unique:anggotas,nik,{$memberId}",
+            'nik' => "required|regex:/^[0-9]+$/|unique:anggotas,nik,{$memberId}",
             'no_hp' => "required|string|max:20|unique:anggotas,no_hp,{$memberId}",
             ...Anggota::alumniRules(requireCore: false),
         ], [
-            'nik.regex' => 'NIK harus tepat 16 digit angka.',
-            'nik.unique' => 'NIK ini sudah terdaftar dalam sistem.',
+            'nik.regex' => 'NIM hanya boleh berisi angka.',
+            'nik.unique' => 'NIM ini sudah terdaftar dalam sistem.',
             'no_hp.unique' => 'Nomor WhatsApp ini sudah terdaftar dalam sistem.',
             ...Anggota::ALUMNI_MESSAGES,
         ]);
@@ -199,7 +199,7 @@ class McController extends Controller
         $nik = $anggota->nik;
         $anggota->delete();
 
-        LogActivity::log('mc', $mc->id, 'MC_DELETE_MEMBER', "MC {$mc->nama} menghapus anggota {$nama} (NIK: {$nik})");
+        LogActivity::log('mc', $mc->id, 'MC_DELETE_MEMBER', "MC {$mc->nama} menghapus anggota {$nama} (NIM: {$nik})");
 
         return response()->json([
             'success' => true,

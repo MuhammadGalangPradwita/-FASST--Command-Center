@@ -176,6 +176,12 @@ export const api = {
   checkRegistrationLink: (token: string) =>
     fetchApi(`/registration-link/${encodeURIComponent(token)}`),
 
+  checkNik: (nik: string) =>
+    fetchApi('/check-nik', {
+      method: 'POST',
+      body: JSON.stringify({ nik }),
+    }),
+
   registerMember: (payload: MemberPayload) =>
     fetchApi('/register-member', {
       method: 'POST',
@@ -185,7 +191,7 @@ export const api = {
   // Jenderal Command Center & User Management CRUD
   getJenderalDashboard: () => fetchApi('/jenderal/dashboard'),
 
-  getPics: () => fetchApi('/pics'),
+  getPics: (page?: number) => fetchApi(page ? `/pics?page=${page}` : '/pics'),
 
   createPic: (data: PicPayload) =>
     fetchApi('/jenderal/pics', {
@@ -206,12 +212,13 @@ export const api = {
 
   getMcs: () => fetchApi('/mcs'),
 
-  getAnggotas: (params?: { search?: string; source?: string; page?: number }) => {
+  getAnggotas: (params?: { search?: string; source?: string; page?: number; per_page?: number }) => {
     const qs = new URLSearchParams();
 
     if (params?.search) qs.append('search', params.search);
     if (params?.source) qs.append('source', params.source);
     if (params?.page) qs.append('page', String(params.page));
+    if (params?.per_page) qs.append('per_page', String(params.per_page));
 
     const query = qs.toString();
 

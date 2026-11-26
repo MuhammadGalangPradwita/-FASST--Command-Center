@@ -64,7 +64,38 @@ function RegistrationForm() {
   const [successData, setSuccessData] = useState<SuccessData | null>(null);
   const [countdown, setCountdown] = useState(REDIRECT_SECONDS);
 
+  // Status NIM yang sudah dicek ke server (NIM ganda langsung ditolak).
+  // Field tetap bernama `nik` di API/DB; yang diisi sekarang NIM.
+  const [nikCheck, setNikCheck] = useState<{ nik: string; registered: boolean } | null>(null);
+  const nikTaken = nikCheck?.nik === formData.nik && nikCheck.registered;
+  const nikChecking = formData.nik.length > 0 && nikCheck?.nik !== formData.nik;
+
   const waGroupLink = successData?.whatsapp_group_link ?? null;
+
+  useEffect(() => {
+    const nik = formData.nik;
+    if (!nik) return;
+
+    let cancelled = false;
+
+    // Panjang NIM beda tiap angkatan: cek setelah berhenti mengetik, bukan saat digit tertentu tercapai
+    const timer = setTimeout(() => {
+      api.checkNik(nik)
+        .then((response) => {
+          const res = response as { data?: { registered?: boolean } };
+          if (!cancelled) setNikCheck({ nik, registered: Boolean(res.data?.registered) });
+        })
+        .catch(() => {
+          // Gagal cek (mis. jaringan): biarkan lanjut, backend tetap menolak NIM ganda saat submit
+          if (!cancelled) setNikCheck({ nik, registered: false });
+        });
+    }, 500);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [formData.nik]);
 
   // Setelah daftar berhasil, arahkan otomatis ke grup WhatsApp PIC
   useEffect(() => {
@@ -135,7 +166,8 @@ function RegistrationForm() {
     }
   };
 
-  const canSubmit = formData.nik.length === 16 && formData.angkatan.length === 4 && !submitting;
+  const canSubmit =
+    formData.nik.length > 0 && !nikChecking && !nikTaken && formData.angkatan.length === 4 && !submitting;
 
   if (loading) {
     return (
@@ -236,7 +268,7 @@ function RegistrationForm() {
         <form onSubmit={handleSubmit} className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 space-y-4 shadow-2xs">
           <div className="pb-3 border-b border-slate-100">
             <h3 className="font-bold text-sm text-slate-900">Data Diri</h3>
-            <p className="text-xs text-slate-500">Pastikan NIK dan Nomor WhatsApp aktif dan sesuai KTP.</p>
+            <p className="text-xs text-slate-500">Pastikan NIM sesuai dan Nomor WhatsApp aktif.</p>
           </div>
 
           <div>
@@ -257,20 +289,28 @@ function RegistrationForm() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                NIK (16 Digit Angka) <span className="text-rose-500">*</span>
+                NIM (Nomor Induk Mahasiswa) <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
                 required
                 inputMode="numeric"
-                maxLength={16}
-                pattern="[0-9]{16}"
-                placeholder="3171012301900099"
+                pattern="[0-9]+"
+                placeholder="Misal: 0761000123"
                 value={formData.nik}
                 onChange={(e) => setFormData({ ...formData, nik: e.target.value.replace(/\D/g, '') })}
-                className={`${inputClass} font-mono`}
+                aria-invalid={nikTaken}
+                className={`${inputClass} font-mono ${nikTaken ? '!border-rose-400 !bg-rose-50' : ''}`}
               />
-              <span className="text-[10px] text-slate-400 font-mono mt-0.5 block">{formData.nik.length}/16 digit</span>
+              {nikTaken ? (
+                <span className="text-[10px] text-rose-600 font-semibold mt-0.5 block" role="alert">
+                  NIM ini sudah terdaftar. Satu NIM hanya bisa mendaftar satu kali.
+                </span>
+              ) : (
+                <span className="text-[10px] text-slate-400 font-mono mt-0.5 block">
+                  {nikChecking ? 'Memeriksa NIM...' : 'Hanya angka, sesuai NIM angkatan Anda'}
+                </span>
+              )}
             </div>
 
             <div>

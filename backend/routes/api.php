@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\PicController;
 use App\Http\Controllers\Api\JenderalController;
 use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\AnggotaController;
+use App\Http\Controllers\Api\SheetsController;
 
 // Health check
 Route::get('/ping', function () {
@@ -25,6 +26,10 @@ Route::prefix('auth')->group(function () {
 // 2. Registrasi Anggota via Link Pendaftaran MC (PRD 3.1)
 Route::get('/registration-link/{token}', [RegistrationController::class, 'checkLink']);
 Route::post('/register-member', [RegistrationController::class, 'register']);
+Route::post('/check-nik', [RegistrationController::class, 'checkNik'])->middleware('throttle:30,1');
+
+// 3. Sinkronisasi data relawan ke Google Sheets Jenderal (Apps Script, header X-Sheets-Token)
+Route::get('/sheets/relawan', [SheetsController::class, 'relawan'])->middleware('throttle:30,1');
 
 // 4. Dashboard Berjenjang (PRD 3.3)
 // Dashboard MC (Field Officer: CRUD 10 Anggota)

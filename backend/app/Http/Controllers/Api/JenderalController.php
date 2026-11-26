@@ -81,6 +81,7 @@ class JenderalController extends Controller
                 'recent_members' => $recentMembers,
                 'recent_logs' => LogActivity::latest('created_at')->limit(8)->get(),
                 'last_updated' => now()->toIso8601String(),
+                'sheet_url' => \App\Services\RelawanSheetService::sheetUrl(),
             ],
         ]);
     }

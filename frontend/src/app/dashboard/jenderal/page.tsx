@@ -18,6 +18,7 @@ import {
   Link2,
   UserPlus,
   History,
+  Sheet,
 } from 'lucide-react';
 
 import { api } from '@/lib/api';
@@ -77,6 +78,8 @@ type DashboardData = {
   recent_members: RecentMember[];
   recent_logs: LogEntry[];
   last_updated: string;
+  // Google Sheets yang disinkronkan dari /api/sheets/relawan (lihat deploy/google-sheets)
+  sheet_url?: string;
 };
 
 type PicForm = {
@@ -227,9 +230,9 @@ function JenderalDashboard() {
   const kpiCards = kpi
     ? [
         {
-          label: 'Total Anggota',
-          value: kpi.total_anggota,
-          note: `${kpi.with_feedback} memberi kritik & masukan`,
+          label: 'Total Relawan',
+          value: kpi.total_pics + kpi.total_mcs + kpi.total_anggota,
+          note: `${kpi.total_pics} PIC · ${kpi.total_mcs} MC · ${kpi.total_anggota} anggota`,
           icon: UserCheck,
           tone: 'bg-emerald-50 text-emerald-700',
           href: '/anggota',
@@ -271,6 +274,19 @@ function JenderalDashboard() {
         subtitle="Ringkasan nasional PIC, MC, dan anggota dalam satu panel."
         refreshing={refreshing}
         onRefresh={reload}
+        extraActions={
+          data?.sheet_url && (
+            <a
+              href={data.sheet_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 sm:px-4"
+            >
+              <Sheet className="h-4 w-4 text-emerald-600" />
+              Google Sheets
+            </a>
+          )
+        }
         primaryAction={{
           label: 'Tambah PIC Wilayah',
           onClick: openAddPic,

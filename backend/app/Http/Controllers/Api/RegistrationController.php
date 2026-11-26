@@ -37,6 +37,26 @@ class RegistrationController extends Controller
     }
 
     /**
+     * Cek NIM saat diketik di form pendaftaran, agar NIM ganda langsung ditolak
+     */
+    public function checkNik(Request $request)
+    {
+        $request->validate([
+            'nik' => ['required', 'regex:/^[0-9]+$/'],
+        ], [
+            'nik.regex' => 'Nomor Induk Mahasiswa (NIM) hanya boleh berisi angka.',
+        ]);
+
+        $registered = Anggota::where('nik', $request->nik)->exists();
+
+        return response()->json([
+            'success' => true,
+            'data' => ['registered' => $registered],
+            'message' => $registered ? 'NIM ini sudah terdaftar dalam sistem.' : 'NIM belum terdaftar.',
+        ]);
+    }
+
+    /**
      * Self-registration via MC registration link
      */
     public function register(Request $request)
@@ -46,7 +66,7 @@ class RegistrationController extends Controller
             'nama' => 'required|string|max:100',
             'nik' => [
                 'required',
-                'regex:/^[0-9]{16}$/',
+                'regex:/^[0-9]+$/',
                 'unique:anggotas,nik',
             ],
             'no_hp' => [
@@ -57,8 +77,8 @@ class RegistrationController extends Controller
             ],
             ...Anggota::alumniRules(requireCore: true),
         ], [
-            'nik.regex' => 'Nomor Induk Kependudukan (NIK) harus tepat 16 digit angka.',
-            'nik.unique' => 'NIK ini sudah terdaftar dalam sistem.',
+            'nik.regex' => 'Nomor Induk Mahasiswa (NIM) hanya boleh berisi angka.',
+            'nik.unique' => 'NIM ini sudah terdaftar dalam sistem.',
             'no_hp.unique' => 'Nomor WhatsApp ini sudah terdaftar dalam sistem.',
             ...Anggota::ALUMNI_MESSAGES,
         ]);
@@ -91,7 +111,7 @@ class RegistrationController extends Controller
             'anggota',
             $anggota->id,
             'MEMBER_REGISTER',
-            "Anggota baru {$anggota->nama} (NIK: {$anggota->nik}) mendaftar via link pendaftaran MC {$mc->nama}. Total anggota MC sekarang: {$memberCount}"
+            "Anggota baru {$anggota->nama} (NIM: {$anggota->nik}) mendaftar via link pendaftaran MC {$mc->nama}. Total anggota MC sekarang: {$memberCount}"
         );
 
         // Grup WhatsApp milik PIC dari MC ini (null bila PIC belum mengisinya)

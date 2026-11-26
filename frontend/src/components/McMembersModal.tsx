@@ -183,7 +183,7 @@ export default function McMembersModal({ mcId, mcNama, onClose }: McMembersModal
                       <th className="pb-3 pl-2 font-medium">No.</th>
                       <th className="pb-3 font-medium">Nama Anggota</th>
                       <th className="pb-3 font-medium">Jurusan / Angkatan</th>
-                      <th className="pb-3 font-medium">NIK</th>
+                      <th className="pb-3 font-medium">NIM</th>
                       <th className="pb-3 font-medium">No. WhatsApp</th>
                       <th className="pb-3 font-medium">Didaftarkan</th>
                     </tr>
